@@ -39,3 +39,5 @@ core.[0-9]*
 
 .direnv/
 .claude/settings.local.json
+
+**/.claude/.cc-writes/
