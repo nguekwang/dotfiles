@@ -1,0 +1,25 @@
+name: single_window_authenticated_browser
+title: Single Window Authenticated Browser Work
+description: Complete sign-in and the work that needs it in one browser task and verify live state before reporting completion.
+category: Work and knowledge
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - runtime-child:c6d0a474-34d9-5b36-9a01-5357993563aa
+  - runtime-child:f182458f-41c2-5737-a333-4378c1c15021
+  - runtime-child:33851390-cedb-55df-a4c1-d10de5d6ba00
+  - runtime-child:a67ff95a-a4ed-5dd0-8022-df13f62ced5d
+  - f4fbf4a0-f5c6-493d-8fc1-82477dbd679d
+  - message:assistant-msg-67e7281b-728a-ca20-c6a2-c5b66e25b6d1
+  - message:assistant-msg-6631dfbf-e888-ead9-ab5f-4e49716813f7
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: In the 30 day window, authenticated browser tasks complete sign-in and the dependent work in the same browser task, live sign-in and completion state are checked before reporting, email verification codes are obtained by opening the email link in a new tab and never by pasting the link as a code, and no task escalates a sign-in rate limit by repeated attempts, with no user correction for a lost sign-in or a false completion claim.
+    window_days: 30
+  needs_review: false
+  rationale: 'The packet lists 63 terminal subagent and tool failures with repeated login.advance failures at runtime-child:c6d0a474-34d9-5b36-9a01-5357993563aa, runtime-child:f182458f-41c2-5737-a333-4378c1c15021, runtime-child:33851390-cedb-55df-a4c1-d10de5d6ba00 and runtime-child:a67ff95a-a4ed-5dd0-8022-df13f62ced5d, plus a browser task owner changed abort at f4fbf4a0-f5c6-493d-8fc1-82477dbd679d. The handoff records the root cause found on 2026-11-15: a site session does not survive browser environment replacements or window changes, the claude.ai sign-in was lost 4 times that day, extraction got 0 items and sign-ins were rate limited. The same handoff and the alignment prior record false completion claims, a browser reported open after it had closed, live-state checks failing on first attempt, and a mail-tracking URL pasted instead of the code. Message assistant-msg-67e7281b-728a-ca20-c6a2-c5b66e25b6d1 warns not to repeat sign-in attempts against the rate limit and to tell the user instead. No existing skill found by muse.skill_search covers single-window authenticated work, live-state verification before reporting, email link to code handling, or rate-limit stopping, so a new managed skill with that exact method addresses the repeated shape without duplicating the verbatim extraction skill.'
+  review_after: 2026-12-15T22:39:50.648653+00:00
+  reviewed_at: 2026-11-15T22:39:50.648653+00:00
+  run_id: sirun_d9650a81b29a4e77a26ee7c1b466310b

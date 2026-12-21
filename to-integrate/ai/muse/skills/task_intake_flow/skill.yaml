@@ -1,0 +1,5 @@
+name: "task_intake_flow"
+title: "Task Intake Flow"
+description: "Invoked by the user's /n command: route the task into a side chat and align TOBE / ASIS / GAP / TASK with deadlines and the user's OK before work starts."
+category: "Work and knowledge"
+include_in_prompt: true

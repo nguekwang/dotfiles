@@ -1,0 +1,5 @@
+name: "copyright_check"
+title: "Copyright Check for Video Materials"
+description: "Check each video material (audio, images, fonts, quotes, logos, VTuber-related assets) for source, rights holder, license and usability, and issue a copyright confirmation certificate."
+category: "Work and knowledge"
+include_in_prompt: false
