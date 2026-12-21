@@ -1,0 +1,23 @@
+name: verbatim_browser_extraction
+title: Verbatim Browser Extraction
+description: Copy text from a browser page exactly as written, without summarising or completing truncated parts, when the user asks for a verbatim copy.
+category: Work and knowledge
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:30d173aa-c65a-41d1-a068-c5716372d38a
+  - message:assistant-msg-b2f73942-5605-4db8-9738-98c8c9d71fc3
+  - message:assistant-msg-91ee70f1-d15e-89e0-3d7d-f082bbc35216
+  - message:assistant-msg-99b03d24-4e4f-84f1-7d42-21d30c1cfa8c
+  - message:381de8b4-dbeb-405e-8269-7fc956a14fae
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: In the 30 day window, any verbatim extraction task is delivered with every unreadable part marked, no citation completed from a prefix or guess, and the actual capture method stated, with no user correction that copied text was incomplete or inferred.
+    window_days: 30
+  needs_review: false
+  rationale: 'The Harness Building extraction first used browser screen text, which truncated line ends in section A and left them marked [...], and two citations were completed from prefixes and were wrong: fcitx5 and the settings.json line. The user challenged the result with ''なんで？全部コピペ、しなかったな？'' and the assistant admitted the screen reading had truncated lines. The retry pressed the copy button but the browser could not return clipboard text, so widening the rendered view and hiding the sidebar recovered the line ends and corrected the citations, after which the user accepted the file. The documents skill covers quoting from files generally but gives no browser copy-button, widened-view, clipboard-retrieval or never-complete-a-citation method, which is the exact method that failed and then worked. The deterministic repeated-handoff-suppression candidates were rejected because they call for trigger cadence changes in other objectives, which is policy outside this loop''s managed skills and connectors, and the other tool failures in the packet were isolated browser, avatar and internal tool failures with no repeated reusable shape.'
+  review_after: 2026-12-13T22:37:31.220866+00:00
+  reviewed_at: 2026-11-13T22:37:31.220866+00:00
+  run_id: sirun_dae1501d4a8b4348bfb381e595159616

@@ -1,0 +1,24 @@
+name: full_scope_work_reporting
+title: Full Scope Work Reporting
+description: Report work with the full list for the whole project across all phases, so no remaining or new item surprises the user.
+category: Work and knowledge
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:ea79ca8a-ba3a-4a65-a0d4-e05d259f1e9f
+  - assistant-msg-c7f7307d-1ff6-419d-aa95-d65198a5450e
+  - assistant-msg-c1b85bbe-e7e3-4a7c-b103-6dc30b63edf0
+  - assistant-msg-db46fa14-e6c1-46ea-a9cb-9aabd65a0bbe
+  - assistant-msg-867f3447-6bdc-40a2-84bd-7aadb420d7bf
+  - assistant-msg-789aba24-f34c-40e1-b233-e99fb7b8c764
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: In the 30 day window, work reports for multi item and phased projects carry the full work list in a code block with a complete or incomplete mark for every item across all phases, new items appear in that list before they are surfaced elsewhere, and there is no user correction asking for progress across all phases or naming a surprise remainder.
+    window_days: 30
+  needs_review: false
+  rationale: On 2026-11-20 the assistant reported only one phase completing, with 18 deletions and a final storage figure, in assistant-msg-c7f7307d-1ff6-419d-aa95-d65198a5450e and assistant-msg-c1b85bbe-e7e3-4a7c-b103-6dc30b63edf0. The user corrected this in message ea79ca8a-ba3a-4a65-a0d4-e05d259f1e9f and asked for progress across all phases, after which assistant-msg-db46fa14-e6c1-46ea-a9cb-9aabd65a0bbe gave the all phases list. The same window shows full lists done correctly for other projects in assistant-msg-867f3447-6bdc-40a2-84bd-7aadb420d7bf and assistant-msg-789aba24-f34c-40e1-b233-e99fb7b8c764, so the failure is inconsistent application, not a missing format. Search found no existing skill covering full scope all phases reporting. The closest learned skill, single_window_authenticated_browser, already covers verifying live state before reporting completion and is still inside its measurement window, so the Vpass false live state report in this window is not duplicated here. This new skill teaches only the missing reporting method.
+  review_after: 2026-12-20T22:40:06.715661+00:00
+  reviewed_at: 2026-11-20T22:40:06.715661+00:00
+  run_id: sirun_484e50c306264b148b4c028d65866c07

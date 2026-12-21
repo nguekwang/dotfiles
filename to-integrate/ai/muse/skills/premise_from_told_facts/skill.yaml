@@ -1,0 +1,30 @@
+name: premise_from_told_facts
+title: Premise From Told Facts
+description: Continue a multi-day task from the facts the user already told or showed, without re-asking them or re-proposing a route that already failed.
+category: Work and knowledge
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - fe2027e5
+  - 1bece94d
+  - 45e98472
+  - 9d999ff5
+  - cb10a930
+  - d3a94bb7
+  - fcb87c9c
+  - assistant-msg-84fef038
+  - assistant-msg-89c9d0ef
+  - assistant-msg-f84e9701
+  - ce50541c
+  - e5b5bec4
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: In the 30 day window, no multi-day task re-proposes a route the user already reported or showed as failed, no user correction says they already told or showed the assistant a deciding fact, and no user has to ask for plain operation steps after an abstract explanation.
+    window_days: 30
+  needs_review: false
+  rationale: 'In the Meta email change work the goal was the MAIN account, with the circle account oulcggc a separate account, yet the assistant treated the circle account as the goal, re-asked known facts and re-proposed the Gmail plus alias route that had already failed because Meta normalises Gmail addresses. The user corrected this repeatedly in fe2027e5, 1bece94d, 45e98472, 9d999ff5 and cb10a930, and the assistant admitted the misses in assistant-msg-84fef038, assistant-msg-89c9d0ef and assistant-msg-f84e9701. The user then said they could not follow the abstract explanation in d3a94bb7 and asked for operation steps in fcb87c9c, after which the simplified steps in ce50541c worked and the domain route progressed. Skill search found no existing skill covering premise continuity from told or shown facts, and the five learned skills cover bulk deletions, stalled delegated work, full scope reporting, single window browser work and verbatim extraction, none of which teaches this method. Other signals in the window were rejected: the repeated handoff suppression rollups are objective trigger policy no managed document can change, the login and browser owner failures are already covered by single_window_authenticated_browser inside its measurement window, and the single anta and reader feelings incidents are already recorded standing rules with no repeated shape in this window.'
+  review_after: 2026-12-23T22:41:16.414662+00:00
+  reviewed_at: 2026-11-23T22:41:16.414662+00:00
+  run_id: sirun_bbed0d301f7a483fa10c72b194a54304
