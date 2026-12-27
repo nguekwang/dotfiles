@@ -234,20 +234,20 @@ hl.on("window.close", function(win)
   end
 end)
 
--- Screenshot (1: area, 2: full), screen record (3: area, 4: full, 5: stop)
+-- Screenshot (c: area, SHIFT+c: full), screen record (r: area, SHIFT+r: full, z: stop)
 local pictureDir = "~/horrea/capture/picture"
 local recordDir  = "~/horrea/capture/record"
 local screenshot_area = [[mkdir -p ]] .. pictureDir .. [[ && grim -g "$(slurp)" - | tee ]] .. pictureDir .. [[/screenshot-$(date +%Y%m%d-%H%M%S).png | wl-copy && notify-send "Screenshot" "Area captured and copied to clipboard"]]
 local screenshot_full = [[mkdir -p ]] .. pictureDir .. [[ && grim - | tee ]] .. pictureDir .. [[/screenshot-$(date +%Y%m%d-%H%M%S).png | wl-copy && notify-send "Screenshot" "Full screen captured and copied to clipboard"]]
-local record_area = [[mkdir -p ]] .. recordDir .. [[ && notify-send "Recording" "Area recording started (SUPER+5 to stop)" && wf-recorder -g "$(slurp)" -f ]] .. recordDir .. [[/recording-$(date +'%Y-%m-%d-%H:%M:%S').mp4]]
-local record_full = [[mkdir -p ]] .. recordDir .. [[ && notify-send "Recording" "Full screen recording started (SUPER+5 to stop)" && wf-recorder -o "$(hyprctl monitors | awk '/^Monitor/ {m=$2} /focused: yes/ {print m; exit}')" -f ]] .. recordDir .. [[/recording-$(date +'%Y-%m-%d-%H:%M:%S').mp4]]
+local record_area = [[mkdir -p ]] .. recordDir .. [[ && notify-send "Recording" "Area recording started (SUPER+z to stop)" && wf-recorder -g "$(slurp)" -f ]] .. recordDir .. [[/recording-$(date +'%Y-%m-%d-%H:%M:%S').mp4]]
+local record_full = [[mkdir -p ]] .. recordDir .. [[ && notify-send "Recording" "Full screen recording started (SUPER+z to stop)" && wf-recorder -o "$(hyprctl monitors | awk '/^Monitor/ {m=$2} /focused: yes/ {print m; exit}')" -f ]] .. recordDir .. [[/recording-$(date +'%Y-%m-%d-%H:%M:%S').mp4]]
 local record_stop = [[pkill --signal SIGINT wf-recorder && notify-send "Recording" "Stopped and saved to ]] .. recordDir .. [["]]
 
-hl.bind(main .. " + 1", hl.dsp.exec_cmd(screenshot_area), { description = "Screenshot area" })
-hl.bind(main .. " + 2", hl.dsp.exec_cmd(screenshot_full), { description = "Screenshot full screen" })
-hl.bind(main .. " + 3", hl.dsp.exec_cmd(record_area), { description = "Record area" })
-hl.bind(main .. " + 4", hl.dsp.exec_cmd(record_full), { description = "Record full screen" })
-hl.bind(main .. " + 5", hl.dsp.exec_cmd(record_stop), { description = "Stop recording" })
+hl.bind(main .. " + c", hl.dsp.exec_cmd(screenshot_area), { description = "Screenshot area" })
+hl.bind(main .. " + SHIFT + c", hl.dsp.exec_cmd(screenshot_full), { description = "Screenshot full screen" })
+hl.bind(main .. " + r", hl.dsp.exec_cmd(record_area), { description = "Record area" })
+hl.bind(main .. " + SHIFT + r", hl.dsp.exec_cmd(record_full), { description = "Record full screen" })
+hl.bind(main .. " + z", hl.dsp.exec_cmd(record_stop), { description = "Stop recording" })
 
 -- Brightness and volume: `repeating` so a held key keeps stepping, `locked` so
 -- the keys still work on the lock screen. Every bind carries a description so
