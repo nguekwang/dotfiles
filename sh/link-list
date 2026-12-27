@@ -31,6 +31,7 @@ user home/fcitx5/spell.conf config fcitx5/conf/spell.conf
 user home/fcitx5/unicode.conf config fcitx5/conf/unicode.conf
 user home/fcitx5/waylandim.conf config fcitx5/conf/waylandim.conf
 user home/hypr/hyprland.lua config hypr/hyprland.lua
+user home/hypr/mouse.sh config hypr/mouse.sh
 user home/hypr/scroll.py config hypr/scroll.py
 user home/hypr/mako config mako/config
 user home/hypr/foot.ini config foot/foot.ini

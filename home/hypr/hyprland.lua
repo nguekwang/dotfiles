@@ -318,6 +318,27 @@ end, { description = "Terminal (not over the overlay)" })
 hl.bind(main .. " + m", hl.dsp.window.fullscreen(), { description = "Full screen" })
 hl.bind(main .. " + q", hl.dsp.window.close(), { description = "Close window" })
 
+-- Move mouse cursor with Super + WASD
+local function move_cursor(direction)
+    hl.exec_cmd("bash ~/.config/hypr/mouse.sh " .. direction)
+end
+
+hl.bind(main .. " + w", function()
+    move_cursor("w")
+end, { description = "Move cursor up", repeating = true })
+
+hl.bind(main .. " + s", function()
+    move_cursor("s")
+end, { description = "Move cursor down", repeating = true })
+
+hl.bind(main .. " + a", function()
+    move_cursor("a")
+end, { description = "Move cursor left", repeating = true })
+
+hl.bind(main .. " + d", function()
+    move_cursor("d")
+end, { description = "Move cursor right", repeating = true })
+
 -- Scroll the window under the cursor with Super + YUIO
 local function scroll(direction)
     hl.exec_cmd("python3 -IS ~/.config/hypr/scroll.py " .. direction)
