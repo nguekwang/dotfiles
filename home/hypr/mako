@@ -39,3 +39,9 @@ default-timeout=0
 background-color=#000000aa
 text-color=#666666ff
 border-color=#1a1a1aff
+
+# Hide YouTube web notifications
+[body~="www\.youtube\.com"]
+invisible=1
+ignore-timeout=1
+default-timeout=1
