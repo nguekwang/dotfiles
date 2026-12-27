@@ -317,3 +317,24 @@ hl.bind(main .. " + Return", function()
 end, { description = "Terminal (not over the overlay)" })
 hl.bind(main .. " + m", hl.dsp.window.fullscreen(), { description = "Full screen" })
 hl.bind(main .. " + q", hl.dsp.window.close(), { description = "Close window" })
+
+-- Scroll the window under the cursor with Super + YUIO
+local function scroll(direction)
+    hl.exec_cmd("python3 -IS ~/.config/hypr/scroll.py " .. direction)
+end
+
+hl.bind(main .. " + y", function()
+    scroll("left")
+end, { description = "Scroll left", repeating = true })
+
+hl.bind(main .. " + u", function()
+    scroll("down")
+end, { description = "Scroll down", repeating = true })
+
+hl.bind(main .. " + i", function()
+    scroll("up")
+end, { description = "Scroll up", repeating = true })
+
+hl.bind(main .. " + o", function()
+    scroll("right")
+end, { description = "Scroll right", repeating = true })
