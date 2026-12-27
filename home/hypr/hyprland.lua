@@ -339,23 +339,31 @@ hl.bind(main .. " + d", function()
     move_cursor("d")
 end, { description = "Move cursor right", repeating = true })
 
--- Scroll the window under the cursor with Super + YUIO
-local function scroll(direction)
-    hl.exec_cmd("python3 -IS ~/.config/hypr/scroll.py " .. direction)
+-- Scroll the window under the cursor with Super + YUIO, for as long as the key
+-- is held. `repeating = true` does not work here: after the first injected
+-- scroll event the bind stops repeating, so a timer repeats it instead.
+local scroll_delay    = 300
+local scroll_interval = 50
+local scroll_press    = 0
+
+local function scroll_while_held(key, direction)
+    scroll_press = scroll_press + 1
+    local press = scroll_press
+
+    local function step(wait)
+        hl.exec_cmd("python3 -IS ~/.config/hypr/scroll.py " .. direction)
+        hl.timer(function()
+            if press == scroll_press and hl.is_key_down(key) then
+                step(scroll_interval)
+            end
+        end, { timeout = wait, type = "oneshot" })
+    end
+
+    step(scroll_delay)
 end
 
-hl.bind(main .. " + y", function()
-    scroll("left")
-end, { description = "Scroll left", repeating = true })
-
-hl.bind(main .. " + u", function()
-    scroll("down")
-end, { description = "Scroll down", repeating = true })
-
-hl.bind(main .. " + i", function()
-    scroll("up")
-end, { description = "Scroll up", repeating = true })
-
-hl.bind(main .. " + o", function()
-    scroll("right")
-end, { description = "Scroll right", repeating = true })
+for key, direction in pairs({ y = "left", u = "down", i = "up", o = "right" }) do
+    hl.bind(main .. " + " .. key, function()
+        scroll_while_held(key, direction)
+    end, { description = "Scroll " .. direction })
+end
