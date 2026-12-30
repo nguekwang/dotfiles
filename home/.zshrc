@@ -59,11 +59,19 @@ a mv "mv -i"
 
 # names only
 l() {
-  tree -L "${1:-2}" \
-    -a -C -F \
-    --dirsfirst \
-    --noreport \
-    -I 'node_modules|.git|vendor|__pycache__'
+  if [[ "$1" == <-> ]]; then
+    tree -L "$1" \
+      -a -C -F \
+      --dirsfirst \
+      --noreport \
+      -I 'node_modules|.git|vendor|__pycache__'
+  else
+    tree -L 1 \
+      -a -C -F \
+      --dirsfirst \
+      --noreport \
+      -I 'node_modules|.git|vendor|__pycache__'
+  fi
 }
 
 ls() {
@@ -76,11 +84,19 @@ ls() {
 
 # Detailed metadata
 ll() {
-  tree -L "${1:-2}" \
-    -a -C -F \
-    -pughsD \
-    --dirsfirst \
-    -I 'node_modules|.git|vendor|__pycache__'
+  if [[ "$1" == <-> ]]; then
+    tree -L "$1" \
+      -a -C -F \
+      -pughsD \
+      --dirsfirst \
+      -I 'node_modules|.git|vendor|__pycache__'
+  else
+    tree -L 1 \
+      -a -C -F \
+      -pughsD \
+      --dirsfirst \
+      -I 'node_modules|.git|vendor|__pycache__'
+  fi
 }
 
 # Tree-based ls
