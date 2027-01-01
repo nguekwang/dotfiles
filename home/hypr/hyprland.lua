@@ -6,17 +6,6 @@ local terminal = "foot"
 -- binding below, for the keyboard-driven browsing it is better at.
 local browser  = "google-chrome-stable"
 local browser_alt = "qutebrowser"
--- Starts qutebrowser only when no qutebrowser process exists yet. Checking
--- for a mapped window is not enough: between the exec and the window
--- appearing there is no window, so a second exec in that gap reaches the
--- running instance over IPC and opens a second window. The flock serializes
--- concurrent spawns and is held by qutebrowser for its whole lifetime;
--- qute_respawn waits for it, so a relaunch after the last window closes
--- starts once the old process has actually exited.
-local qute_guard = [[ sh -c 'pgrep -u "$(id -u)" -x qutebrowser >/dev/null || exec qutebrowser']]
-local qute_lock = [[ "${XDG_RUNTIME_DIR:-/tmp}/qutebrowser.lock"]]
-local qute_spawn = "flock -n" .. qute_lock .. qute_guard
-local qute_respawn = "flock -w 10" .. qute_lock .. qute_guard
 local editor   = "nvim"
 
 local alsa_headphone = [[python3 -c 'import ctypes; a=ctypes.CDLL("libasound.so.2"); c=ctypes.c_void_p(); a.snd_ctl_open(ctypes.byref(c),b"hw:0",0); a.snd_ctl_elem_id_sizeof.restype=a.snd_ctl_elem_value_sizeof.restype=ctypes.c_size_t;
@@ -41,11 +30,6 @@ hl.on("hyprland.start", function ()
     -- `claude --chrome` and for password/passkey sync), the same way
     -- `foot --server` does.
     hl.exec_cmd(browser)
-    -- qutebrowser stays running too, as the SUPER+comma overlay target (see
-    -- the "qute" special workspace below) -- running from login means the
-    -- toggle only ever has to show/hide an already-running window instead of
-    -- paying launch latency.
-    hl.exec_cmd(qute_spawn)
     -- The secret service Chrome stores passwords through. `libsecret` is only the
     -- client library; without a daemon answering `org.freedesktop.secrets` the
     -- `--password-store=gnome-libsecret` flag has nowhere to write, and Chrome
@@ -167,13 +151,6 @@ hl.animation({ leaf = "border",     enabled = true, speed = 10, bezier = "defaul
 hl.animation({ leaf = "borderangle",enabled = true, speed = 8,  bezier = "default" })
 hl.animation({ leaf = "fade",       enabled = true, speed = 7,  bezier = "default" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 6,  bezier = "default" })
--- Without its own leaf, the special workspace (used for the qutebrowser overlay
--- toggle) inherits "workspaces"' horizontal slide and enters from the right.
--- Plain "slidevert" is vertical but hardcoded to enter from the bottom, with
--- no direction option (github.com/hyprwm/Hyprland/discussions/1757) -- a
--- negative percentage on "slidefadevert" is the documented workaround to
--- flip it to enter from the top instead.
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 6, bezier = "default", style = "slidefadevert -50%" })
 
 hl.window_rule(
   {
@@ -195,43 +172,14 @@ hl.window_rule(
   }
 )
 
--- Pins every newly-opened window to workspace 1, except qutebrowser, which
--- goes to the "qute" special workspace instead so SUPER+comma can show/hide
--- it as an overlay (see the toggle bind below). hl.window_rule's spec only
+-- Pins every newly-opened window to workspace 1. hl.window_rule's spec only
 -- takes {enabled, match, name} in this Hyprland Lua build (checked against
 -- /usr/share/hypr/stubs/hl.meta.lua) -- there is no "workspace" effect field
 -- on it, unlike the classic .conf windowrule syntax. A per-window "move to
 -- workspace" dispatch on window.open is the mechanism that actually moves the
 -- window (verified live: spawned test windows landed on workspace 1).
-hl.on("window.open", function(win)
-  if win.class == "org.qutebrowser.qutebrowser" then
-    hl.dispatch(hl.dsp.window.move({ workspace = "special:qute" }))
-  else
-    hl.dispatch(hl.dsp.window.move({ workspace = "1" }))
-  end
-end)
-
--- Keeps exactly one qutebrowser running at all times. qutebrowser is already
--- single-process (a second `qutebrowser` call only opens a window in the
--- running one over IPC), so the only gap is it exiting when its last window
--- closes -- SUPER+q, `:quit`, or a crash. Relaunching then puts a fresh
--- window back on the hidden "qute" special workspace, so closing it reads as
--- hiding the overlay rather than losing it.
-local qute_class = "org.qutebrowser.qutebrowser"
-
-local function qute_running(except)
-  for _, w in ipairs(hl.get_windows({ class = qute_class })) do
-    if not except or w.address ~= except.address then
-      return true
-    end
-  end
-  return false
-end
-
-hl.on("window.close", function(win)
-  if win and win.class == qute_class and not qute_running(win) then
-    hl.exec_cmd(qute_respawn)
-  end
+hl.on("window.open", function()
+  hl.dispatch(hl.dsp.window.move({ workspace = "1" }))
 end)
 
 -- Screenshot (c: area, SHIFT+c: full), screen record (r: area, SHIFT+r: full, z: stop)
@@ -302,19 +250,9 @@ hl.bind(main .. " + j", hl.dsp.focus({ direction = "down" }), { description = "F
 hl.bind(main .. " + k", hl.dsp.focus({ direction = "up" }), { description = "Focus up" })
 hl.bind(main .. " + l", hl.dsp.focus({ direction = "right" }), { description = "Focus right" })
 
-hl.bind(main .. " + comma", function()
-  hl.exec_cmd(qute_spawn)
-  hl.dispatch(hl.dsp.workspace.toggle_special("qute"))
-end, { description = "Toggle qutebrowser overlay" })
 hl.bind(main .. " + SHIFT + semicolon", hl.dsp.exec_cmd(browser_alt),
   { description = "Browser (qutebrowser)" })
--- While the qutebrowser overlay is shown, the terminal bind spawns nothing at
--- all rather than starting foot and moving its window away afterwards.
-hl.bind(main .. " + Return", function()
-  if not hl.get_active_special_workspace() then
-    hl.exec_cmd(terminal)
-  end
-end, { description = "Terminal (not over the overlay)" })
+hl.bind(main .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Terminal" })
 hl.bind(main .. " + m", hl.dsp.window.fullscreen(), { description = "Full screen" })
 hl.bind(main .. " + q", hl.dsp.window.close(), { description = "Close window" })
 
