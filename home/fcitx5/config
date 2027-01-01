@@ -83,3 +83,5 @@
 # Interval of saving user data in minutes
 # AutoSavePeriod=30
 
+[Behavior/DisabledAddons]
+0=quickphrase
