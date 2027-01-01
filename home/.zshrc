@@ -149,7 +149,7 @@ e VISUAL "nvim"
 
 # GUI configuration
 ## -- Reload --
-a rh "hyprctl reload > /dev/null; pkill waybar; (nohup waybar > /dev/null 2>&1 &); makoctl reload > /dev/null 2>&1; pkill -x foot; (nohup foot --server > /dev/null 2>&1 &)"
+a rh "hyprctl reload > /dev/null; pkill waybar; (nohup waybar > /dev/null 2>&1 &); makoctl reload > /dev/null 2>&1; rx; pkill -x foot; (nohup foot --server > /dev/null 2>&1 &)"
 ## -- Edit --
 a nh "nvim ~/.config/hypr/hyprland.lua"
 a nk "nvim ~/.config/mako/config"
