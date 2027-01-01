@@ -136,7 +136,7 @@ hl.config({
         mouse_move_enables_dpms  = true,
     },
     cursor = {
-        hide_on_key_press = true,
+        hide_on_key_press = false,
     },
 })
 
