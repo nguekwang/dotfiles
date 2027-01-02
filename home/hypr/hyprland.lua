@@ -253,7 +253,7 @@ hl.bind(main .. " + l", hl.dsp.focus({ direction = "right" }), { description = "
 hl.bind(main .. " + SHIFT + semicolon", hl.dsp.exec_cmd(browser_alt),
   { description = "Browser (qutebrowser)" })
 hl.bind(main .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Terminal" })
-hl.bind(main .. " + m", hl.dsp.window.fullscreen(), { description = "Full screen" })
+hl.bind(main .. " + period", hl.dsp.window.fullscreen(), { description = "Full screen" })
 hl.bind(main .. " + q", hl.dsp.window.close(), { description = "Close window" })
 
 -- Move mouse cursor with Super + WASD
