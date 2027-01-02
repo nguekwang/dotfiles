@@ -1,5 +1,7 @@
 #!/usr/bin/python3 -IS
-"""Scroll one wheel step under the cursor: scroll.py left|down|up|right
+"""Scroll one wheel step, click, or hold the left button under the cursor:
+scroll.py left|down|up|right|click-left|click-right
+scroll.py hold-left PATH  (releases once PATH exists, then removes it)
 
 Speaks the Wayland wire protocol directly (zwlr_virtual_pointer_v1), so it
 needs neither a daemon nor access to /dev/uinput.
@@ -17,6 +19,9 @@ STEPS = {
     "up": (VERTICAL, -1),
     "right": (HORIZONTAL, 1),
 }
+BUTTONS = {"click-left": 272, "click-right": 273}
+RELEASED, PRESSED = 0, 1
+HOLD_LIMIT = 60
 STEP_LENGTH = 15
 SOURCE_WHEEL = 0
 MANAGER = "zwlr_virtual_pointer_manager_v1"
@@ -59,10 +64,40 @@ def find_manager(stream):
     return found
 
 
+def scroll(now, axis, step):
+    length = step * STEP_LENGTH * 256
+    return (
+        request(POINTER_ID, 5, struct.pack("=I", SOURCE_WHEEL))
+        + request(POINTER_ID, 7, struct.pack("=IIii", now, axis, length, step))
+        + request(POINTER_ID, 4)
+    )
+
+
+def press(now, button, state):
+    return request(POINTER_ID, 2, struct.pack("=III", now, button, state)) + request(POINTER_ID, 4)
+
+
+def click(now, button):
+    return press(now, button, PRESSED) + press(now, button, RELEASED)
+
+
+def wait_for(path):
+    deadline = time.monotonic() + HOLD_LIMIT
+    while not os.path.exists(path) and time.monotonic() < deadline:
+        time.sleep(0.01)
+    if os.path.exists(path):
+        os.remove(path)
+
+
+def milliseconds():
+    return time.monotonic_ns() // 1_000_000 & 0xFFFFFFFF
+
+
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in STEPS:
-        sys.exit("usage: scroll.py left|down|up|right")
-    axis, step = STEPS[sys.argv[1]]
+    action, *paths = sys.argv[1:] or [""]
+    holding = action == "hold-left" and len(paths) == 1
+    if not holding and (paths or action not in STEPS.keys() | BUTTONS.keys()):
+        sys.exit("usage: scroll.py left|down|up|right|click-left|click-right|hold-left PATH")
 
     connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     connection.settimeout(2)
@@ -75,16 +110,22 @@ def main():
     )
     manager = find_manager(stream)
 
-    now = time.monotonic_ns() // 1_000_000 & 0xFFFFFFFF
-    length = step * STEP_LENGTH * 256
+    now = milliseconds()
+    if holding:
+        events = press(now, BUTTONS["click-left"], PRESSED)
+    elif action in BUTTONS:
+        events = click(now, BUTTONS[action])
+    else:
+        events = scroll(now, *STEPS[action])
     connection.sendall(
         request(REGISTRY_ID, 0, struct.pack("=I", manager) + string(MANAGER) + struct.pack("=II", 1, MANAGER_ID))
         + request(MANAGER_ID, 0, struct.pack("=II", 0, POINTER_ID))
-        + request(POINTER_ID, 5, struct.pack("=I", SOURCE_WHEEL))
-        + request(POINTER_ID, 7, struct.pack("=IIii", now, axis, length, step))
-        + request(POINTER_ID, 4)
-        + request(DISPLAY_ID, 0, struct.pack("=I", SCROLL_DONE_ID))
+        + events
     )
+    if holding:
+        wait_for(paths[0])
+        connection.sendall(press(milliseconds(), BUTTONS["click-left"], RELEASED))
+    connection.sendall(request(DISPLAY_ID, 0, struct.pack("=I", SCROLL_DONE_ID)))
     for _ in events_until_done(stream, SCROLL_DONE_ID):
         pass
 

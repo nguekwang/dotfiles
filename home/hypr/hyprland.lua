@@ -253,7 +253,7 @@ hl.bind(main .. " + l", hl.dsp.focus({ direction = "right" }), { description = "
 hl.bind(main .. " + SHIFT + semicolon", hl.dsp.exec_cmd(browser_alt),
   { description = "Browser (qutebrowser)" })
 hl.bind(main .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Terminal" })
-hl.bind(main .. " + period", hl.dsp.window.fullscreen(), { description = "Full screen" })
+hl.bind(main .. " + m", hl.dsp.window.fullscreen(), { description = "Full screen" })
 hl.bind(main .. " + q", hl.dsp.window.close(), { description = "Close window" })
 
 -- Move mouse cursor with Super + WASD
@@ -305,3 +305,28 @@ for key, direction in pairs({ y = "left", u = "down", i = "up", o = "right" }) d
         scroll_while_held(key, direction)
     end, { description = "Scroll " .. direction })
 end
+
+-- Super + comma holds the left button until comma is let go: a tap is a click, and
+-- Super + WASD in the meantime drags. The release is a file rather than a
+-- signal so that a quick tap cannot release before the press has started.
+local hold_press = 0
+
+hl.bind(main .. " + comma", function()
+    hold_press = hold_press + 1
+    local path = '"$XDG_RUNTIME_DIR/hypr-release-' .. os.time() .. "-" .. hold_press .. '"'
+    hl.exec_cmd("python3 -IS ~/.config/hypr/scroll.py hold-left " .. path)
+
+    local function release_when_up()
+        if hl.is_key_down("comma") then
+            hl.timer(release_when_up, { timeout = 20, type = "oneshot" })
+        else
+            hl.exec_cmd("touch " .. path)
+        end
+    end
+
+    release_when_up()
+end, { description = "Click left, or drag while held" })
+
+hl.bind(main .. " + period",
+  hl.dsp.exec_cmd("python3 -IS ~/.config/hypr/scroll.py click-right"),
+  { description = "Click right" })
